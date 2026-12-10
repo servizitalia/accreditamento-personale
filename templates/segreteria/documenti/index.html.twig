@@ -1,0 +1,94 @@
+{% extends 'segreteria/base.html.twig' %}
+
+{% block title %}Documenti Aziendali · Segreteria · Stand Florio{% endblock %}
+
+{% block body %}
+    <div class="space-y-6">
+        <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold-dark">Amministrazione</p>
+            <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary">Documenti Aziendali</h1>
+            <p class="text-xs text-sf-text mt-1">Carica i PDF che i collaboratori dovranno visualizzare e confermare nel modulo di accreditamento.</p>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+            <div class="bg-sf-primary px-6 py-4 border-b-2 border-sf-gold">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Carica nuovo documento PDF</h2>
+            </div>
+            <form method="post" action="{{ path('app_segreteria_documenti_carica') }}" enctype="multipart/form-data" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <input type="hidden" name="_token" value="{{ csrf_token('doc_aziendale_carica') }}">
+                <div>
+                    <label for="titolo" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Titolo *</label>
+                    <input type="text" id="titolo" name="titolo" maxlength="150" required placeholder="es. Vademecum personale di sala"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                </div>
+                <div>
+                    <label for="tipo" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Tipo *</label>
+                    <input type="text" id="tipo" name="tipo" maxlength="50" required placeholder="es. vademecum / privacy / sicurezza"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                </div>
+                <div>
+                    <label for="versione" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Versione *</label>
+                    <input type="text" id="versione" name="versione" maxlength="30" required value="1.0"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                </div>
+                <div>
+                    <label for="file" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">File PDF (max 10 MB) *</label>
+                    <input type="file" id="file" name="file" accept="application/pdf,.pdf" required
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-1.5 text-xs text-sf-text file:mr-3 file:rounded-lg file:border-0 file:bg-sf-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-sf-primary hover:file:bg-sf-primary/20 cursor-pointer">
+                </div>
+                <div class="sm:col-span-2 flex justify-end">
+                    <button type="submit"
+                            class="rounded-lg bg-sf-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-white hover:bg-sf-dark transition cursor-pointer">
+                        Carica documento
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-sf-primary/10">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-sf-primary">Documenti caricati ({{ documenti|length }})</h2>
+            </div>
+            {% if documenti is empty %}
+                <p class="p-6 text-sm text-sf-text">Nessun documento aziendale presente.</p>
+            {% else %}
+                <div class="divide-y divide-sf-primary/10">
+                    {% for doc in documenti %}
+                        <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+                            <div>
+                                <div class="text-sm font-semibold text-sf-primary">{{ doc.titolo }}</div>
+                                <div class="text-xs text-sf-text mt-0.5">
+                                    Tipo: {{ doc.tipo }} · Versione: {{ doc.versione }} · Dal {{ doc.validoDal|date('d/m/Y') }}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider {{ doc.corrente ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600' }}">
+                                    {{ doc.corrente ? 'Attivo nel modulo' : 'Disattivato' }}
+                                </span>
+                                <form method="post" action="{{ path('app_segreteria_documenti_toggle', { id: doc.id }) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('doc_aziendale_toggle_' ~ doc.id) }}">
+                                    <button type="submit"
+                                            class="rounded-lg border border-sf-primary/20 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-canvas transition cursor-pointer">
+                                        {{ doc.corrente ? 'Disattiva' : 'Attiva' }}
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ path('app_segreteria_documenti_elimina', { id: doc.id }) }}" data-confirm="Eliminare questo documento aziendale?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('doc_aziendale_elimina_' ~ doc.id) }}">
+                                    <button type="submit" class="text-xs font-semibold uppercase tracking-wider text-red-600 hover:text-red-800 transition cursor-pointer">
+                                        Elimina
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

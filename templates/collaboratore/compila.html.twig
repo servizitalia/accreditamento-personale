@@ -1,0 +1,522 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Compilazione registrazione · Stand Florio{% endblock %}
+
+{% block header %}{% endblock %}
+
+{# ------------------------------------------------------------------ #}
+{# Macro UI: campo file con pulsante + nome file selezionato           #}
+{# L'input resta nel DOM così la validazione HTML5 funziona.           #}
+{# ------------------------------------------------------------------ #}
+{% macro fileField(id, name, label, accept, required = false, multiple = false, hint = null) %}
+    <div class="flex flex-col justify-between rounded-xl border border-sf-primary/15 bg-white p-4 h-full transition hover:border-sf-primary/25">
+        <div>
+            <label for="{{ id }}" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary">
+                {{ label }}{% if required %} <span class="text-sf-gold-dark">*</span>{% endif %}
+            </label>
+            {% if hint %}<p class="mt-1 text-xs leading-relaxed text-sf-text">{{ hint }}</p>{% endif %}
+        </div>
+
+        <div data-file-dropzone class="relative mt-3.5 flex items-center gap-3 rounded-lg border border-dashed border-sf-primary/25 bg-sf-canvas/35 p-2.5 transition hover:border-sf-gold hover:bg-sf-canvas/60 focus-within:border-sf-gold focus-within:ring-2 focus-within:ring-sf-gold/25">
+            <input type="file" id="{{ id }}" name="{{ name }}" accept="{{ accept }}"
+                   {{ required ? 'required' : '' }} {{ multiple ? 'multiple' : '' }}
+                   data-file-input
+                   class="peer absolute inset-0 h-full w-full cursor-pointer opacity-0">
+            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-sf-primary px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white shadow-xs pointer-events-none">
+                <svg class="h-3.5 w-3.5 text-sf-gold" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path d="M9.25 13.25a.75.75 0 001.5 0V4.636l2.955 3.129a.75.75 0 001.09-1.03l-4.25-4.5a.75.75 0 00-1.09 0l-4.25 4.5a.75.75 0 101.09 1.03L9.25 4.636v8.614z" />
+                    <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                </svg>
+                {{ multiple ? 'Scegli file' : 'Scegli file' }}
+            </span>
+            <span data-file-name class="min-w-0 flex-1 truncate text-xs text-sf-text pointer-events-none">Nessun file selezionato</span>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block main %}
+<main class="flex-1 w-full flex flex-col bg-sf-canvas">
+    {% import _self as ui %}
+
+    {# Classi riutilizzabili per i campi #}
+    {% set inputCls = 'w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/30 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary placeholder:text-sf-text/60 hover:border-sf-primary/35 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sf-gold/25 transition' %}
+    {% set labelCls = 'block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5' %}
+    {% set legendCls = 'flex w-full items-center gap-3 border-b border-sf-primary/10 pb-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark' %}
+    {% set stepCls = 'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sf-primary text-[11px] font-bold tracking-normal text-sf-gold ring-2 ring-sf-gold/30' %}
+
+    <div class="flex-1 w-full">
+
+        {# ---------- Header ---------- #}
+        <header class="bg-sf-primary px-5 sm:px-8 py-7 sm:py-9 border-b-2 border-sf-gold">
+            <div class="max-w-5xl mx-auto">
+                <p class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold">
+                    <span class="h-1.5 w-1.5 rounded-full bg-sf-gold"></span>
+                    Stand Florio · Palermo
+                </p>
+                <h1 class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-white mt-2 leading-snug">
+                    Modulo di Accreditamento Personale
+                </h1>
+                <p class="text-xs sm:text-sm text-white/75 mt-1.5 max-w-xl leading-relaxed">
+                    Compila i campi richiesti per inviare la tua candidatura allo staff.
+                </p>
+            </div>
+        </header>
+
+        {# ---------- Card che avvolge il modulo ---------- #}
+        <div class="mx-auto w-full max-w-5xl sm:px-6 sm:py-8">
+        <div class="bg-white sm:rounded-2xl sm:border sm:border-sf-primary/10 sm:shadow-md sm:shadow-sf-primary/5">
+
+        <form method="post" action="{{ path('app_collaboratore_invia') }}" enctype="multipart/form-data" data-draft-url="{{ path('app_collaboratore_salva_bozza') }}" class="px-5 pt-6 sm:p-9 space-y-9 sm:space-y-11">
+            {% for message in app.flashes('error') %}
+                <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            <input type="hidden" name="token" value="{{ token }}">
+            <p data-draft-status class="text-xs text-sf-text" role="status" aria-live="polite">{% if bozzaAggiornataIl %}Bozza ripristinata. Ultimo salvataggio {{ bozzaAggiornataIl|date('d/m/Y H:i') }}.{% else %}La bozza viene salvata automaticamente mentre compili.{% endif %}</p>
+
+            {# ---------- 1. Dati anagrafici ---------- #}
+            <fieldset class="space-y-5">
+                <legend class="{{ legendCls }}">
+                    <span class="{{ stepCls }}">1</span> Dati Anagrafici
+                </legend>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+                    <div>
+                        <label for="nome" class="{{ labelCls }}">Nome <span class="text-sf-gold-dark">*</span></label>
+                        <input type="text" id="nome" name="nome" maxlength="100" required autocomplete="given-name"
+                               value="{{ bozza.nome ?? collaboratore.nome ?? '' }}"
+                               class="{{ inputCls }}">
+                    </div>
+
+                    <div>
+                        <label for="cognome" class="{{ labelCls }}">Cognome <span class="text-sf-gold-dark">*</span></label>
+                        <input type="text" id="cognome" name="cognome" maxlength="100" required autocomplete="family-name"
+                               value="{{ bozza.cognome ?? collaboratore.cognome ?? '' }}"
+                               class="{{ inputCls }}">
+                    </div>
+
+                    <div>
+                        <label for="codiceFiscale" class="{{ labelCls }}">Codice Fiscale <span class="text-sf-gold-dark">*</span></label>
+                        <input type="text" id="codiceFiscale" name="codiceFiscale" maxlength="16"
+                               pattern="^[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]$"
+                               title="Inserisci un codice fiscale valido"
+                               autocapitalize="characters" autocomplete="off" spellcheck="false" required
+                               value="{{ bozza.codiceFiscale ?? '' }}" class="{{ inputCls }} uppercase tracking-wider font-mono text-sm">
+                    </div>
+
+                    <div>
+                        <label for="dataNascita" class="{{ labelCls }}">Data di nascita <span class="text-sf-gold-dark">*</span></label>
+                        <input type="date" id="dataNascita" name="dataNascita" value="{{ bozza.dataNascita ?? '' }}" required autocomplete="bday"
+                               class="{{ inputCls }}">
+                        <p class="mt-1.5 text-xs text-sf-text/85">Devi essere maggiorenne.</p>
+                    </div>
+                </div>
+            </fieldset>
+
+            {# ---------- 2. Contatti ---------- #}
+            <fieldset class="space-y-5">
+                <legend class="{{ legendCls }}">
+                    <span class="{{ stepCls }}">2</span> Contatti
+                </legend>
+
+                <div>
+                    <label for="indirizzo" class="{{ labelCls }}">Indirizzo <span class="text-sf-gold-dark">*</span></label>
+                    <input type="text" id="indirizzo" name="indirizzo" maxlength="255" required autocomplete="street-address"
+                           value="{{ bozza.indirizzo ?? '' }}" class="{{ inputCls }}">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+                    <div>
+                        <label for="telefono" class="{{ labelCls }}">Telefono <span class="text-sf-gold-dark">*</span></label>
+                        <input type="tel" id="telefono" name="telefono" maxlength="20" pattern="^\+?[0-9][0-9\s().-]{5,19}$" required
+                               value="{{ bozza.telefono ?? collaboratore.telefono ?? '' }}"
+                               inputmode="tel" autocomplete="tel"
+                               class="{{ inputCls }}">
+                    </div>
+
+                    <div>
+                        <label for="email" class="{{ labelCls }}">Email <span class="text-sf-gold-dark">*</span></label>
+                        <input type="email" id="email" name="email" maxlength="180" required
+                               value="{{ bozza.email ?? collaboratore.email ?? '' }}"
+                               inputmode="email" autocomplete="email"
+                               class="{{ inputCls }}">
+                    </div>
+                </div>
+            </fieldset>
+
+            {# ---------- 3. Profilo professionale ---------- #}
+            <fieldset class="space-y-6">
+                <legend class="{{ legendCls }}">
+                    <span class="{{ stepCls }}">3</span> Profilo Professionale
+                </legend>
+
+                {# Esperienze / CV #}
+                <div class="rounded-xl border border-sf-primary/15 bg-sf-canvas/25 p-4 sm:p-5 space-y-4">
+                    <div>
+                        <label for="esperienze" class="{{ labelCls }}">Esperienze lavorative <span class="font-normal normal-case text-sf-text">(testo libero)</span></label>
+                        <textarea id="esperienze" name="esperienze" rows="4"
+                                  placeholder="Descrivi le tue esperienze lavorative precedenti..."
+                                  class="{{ inputCls }} resize-y bg-white">{{ bozza.esperienze ?? '' }}</textarea>
+                    </div>
+
+                    <div class="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-sf-text/70">
+                        <span class="h-px flex-1 bg-sf-primary/15"></span>oppure<span class="h-px flex-1 bg-sf-primary/15"></span>
+                    </div>
+
+                    <div>
+                        <label for="cv" class="{{ labelCls }}">Carica il tuo CV <span class="font-normal normal-case text-sf-text">(PDF, DOC, DOCX, max 10 MB)</span></label>
+                        <div data-file-dropzone class="relative flex items-center gap-3 rounded-lg border border-dashed border-sf-primary/25 bg-white p-2.5 transition hover:border-sf-gold focus-within:border-sf-gold focus-within:ring-2 focus-within:ring-sf-gold/25">
+                            <input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx" data-file-input
+                                   class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                            <span class="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-sf-primary px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white shadow-xs pointer-events-none">
+                                <svg class="h-3.5 w-3.5 text-sf-gold" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path d="M9.25 13.25a.75.75 0 001.5 0V4.636l2.955 3.129a.75.75 0 001.09-1.03l-4.25-4.5a.75.75 0 00-1.09 0l-4.25 4.5a.75.75 0 101.09 1.03L9.25 4.636v8.614z" />
+                                    <path d="M3.5 12.75a.75.75 0 00-1.5 0v2.5A2.75 2.75 0 004.75 18h10.5A2.75 2.75 0 0018 15.25v-2.5a.75.75 0 00-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5z" />
+                                </svg>
+                                Scegli file
+                            </span>
+                            <span data-file-name class="min-w-0 flex-1 truncate text-xs text-sf-text pointer-events-none">Nessun file selezionato</span>
+                        </div>
+                        <p id="competenze-error" class="hidden mt-1.5 text-xs font-medium text-red-600">Seleziona almeno una competenza.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5">
+                    {# Competenze multi-select #}
+                    <div class="relative" id="competenze-dropdown">
+                        <span id="competenze-label" class="{{ labelCls }}">Competenze professionali <span class="text-sf-gold-dark">*</span></span>
+                        <button type="button" id="competenze-toggle" aria-expanded="false" aria-labelledby="competenze-label"
+                                class="w-full flex items-center justify-between gap-2 rounded-lg border border-sf-primary/20 bg-sf-canvas/30 px-3.5 py-3 sm:py-2.5 text-left text-base sm:text-sm text-sf-primary hover:border-sf-primary/35 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-sf-gold/25 transition cursor-pointer">
+                            <span id="competenze-summary" class="truncate text-sf-text/70">Seleziona una o più competenze...</span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                                <span id="competenze-count" class="hidden rounded-full bg-sf-primary px-2 py-0.5 text-[10px] font-bold text-sf-gold"></span>
+                                <svg class="h-4 w-4 text-sf-primary/60 transition-transform duration-200" id="competenze-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                                </svg>
+                            </span>
+                        </button>
+                        <div id="competenze-menu" class="hidden absolute z-20 mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl border border-sf-primary/15 bg-white shadow-xl shadow-sf-primary/10 divide-y divide-sf-primary/10">
+                            {% for comp in competenze %}
+                                <label class="flex items-center gap-3 px-3.5 py-2.5 text-sm text-sf-primary hover:bg-sf-canvas/50 has-[:checked]:bg-sf-canvas/60 has-[:checked]:font-medium cursor-pointer transition">
+                                    <input type="checkbox" name="competenze[]" value="{{ comp.nome }}" data-competenza {{ comp.nome in (bozza.competenze ?? []) ? 'checked' : '' }}
+                                           class="h-4 w-4 rounded border-sf-primary/30 accent-sf-primary text-sf-primary focus:ring-sf-gold">
+                                    <span>{{ comp.nome }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <p id="competenze-error" class="hidden mt-1.5 text-xs font-medium text-red-600">Seleziona almeno una competenza.</p>
+                    </div>
+
+                    {# Disponibilità #}
+                    <div>
+                        <label for="disponibilita" class="{{ labelCls }}">Disponibilità <span class="text-sf-gold-dark">*</span></label>
+                        <div class="relative">
+                            <select id="disponibilita" name="disponibilita" required
+                                    class="{{ inputCls }} appearance-none pr-10 bg-sf-canvas/30 cursor-pointer">
+                                <option value="">Seleziona disponibilità...</option>
+                                <option value="Full-time" {{ bozza.disponibilita|default('') == 'Full-time' ? 'selected' : '' }}>Full-time</option>
+                                <option value="Part-time" {{ bozza.disponibilita|default('') == 'Part-time' ? 'selected' : '' }}>Part-time</option>
+                                <option value="Fine settimana" {{ bozza.disponibilita|default('') == 'Fine settimana' ? 'selected' : '' }}>Solo fine settimana (Ven - Dom)</option>
+                                <option value="Solo sera" {{ bozza.disponibilita|default('') == 'Solo sera' ? 'selected' : '' }}>Solo sera</option>
+                                <option value="Occasionale / A chiamata" {{ bozza.disponibilita|default('') == 'Occasionale / A chiamata' ? 'selected' : '' }}>Occasionale / A chiamata</option>
+                                <option value="Stagionale" {{ bozza.disponibilita|default('') == 'Stagionale' ? 'selected' : '' }}>Stagionale</option>
+                                <option value="Flessibile" {{ bozza.disponibilita|default('') == 'Flessibile' ? 'selected' : '' }}>Flessibile / Da concordare</option>
+                            </select>
+                            <svg class="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-sf-primary/60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <p id="competenze-error" class="hidden mt-1.5 text-xs font-medium text-red-600">Seleziona almeno una competenza.</p>
+                    </div>
+                </div>
+            </fieldset>
+
+            {# ---------- 4. Documenti e certificazioni ---------- #}
+            <fieldset class="space-y-6">
+                <legend class="{{ legendCls }}">
+                    <span class="{{ stepCls }}">4</span> Documenti e Certificazioni
+                </legend>
+
+                {# Documenti obbligatori #}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {{ ui.fileField('documentoIdentita', 'documentoIdentita', 'Documento di identità', 'image/*,.pdf', collaboratore.stato.value != 'documentazione_incompleta', false, 'Foto o PDF, fronte e retro leggibili (max 10 MB).') }}
+                    {{ ui.fileField('foto', 'foto', 'Foto', 'image/*', collaboratore.stato.value != 'documentazione_incompleta', false, 'Una foto chiara del tuo volto (max 5 MB).') }}
+                </div>
+
+                {# Certificazioni #}
+                <div class="space-y-3">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-sf-primary">
+                        Certificazioni e Attestati
+                        <span class="block sm:inline font-normal normal-case text-sf-text">(carica foto o PDF solo se li possiedi)</span>
+                    </p>
+
+                    <div class="divide-y divide-sf-primary/10 rounded-xl border border-sf-primary/15 bg-white overflow-hidden">
+                        {% for fieldName, label in {
+                            'attestatoHaccp': 'Attestato HACCP',
+                            'formazioneSicurezza': 'Formazione generale e specifica sulla sicurezza',
+                            'primoSoccorso': 'Primo soccorso',
+                            'antincendio': 'Antincendio',
+                            'blsd': 'BLSD'
+                        } %}
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-sf-canvas/25">
+                                <label for="{{ fieldName }}" class="text-sm font-medium text-sf-primary lg:max-w-[45%]">{{ label }} <span class="text-xs font-normal text-sf-text/80">(max 10 MB)</span></label>
+
+                                <div data-file-dropzone class="relative flex w-full lg:w-[52%] items-center gap-3 rounded-lg border border-dashed border-sf-primary/25 bg-sf-canvas/35 p-2 transition hover:border-sf-gold hover:bg-sf-canvas/60 focus-within:border-sf-gold focus-within:ring-2 focus-within:ring-sf-gold/25">
+                                    <input type="file" id="{{ fieldName }}"
+                                           name="{{ fieldName == 'formazioneSicurezza' ? fieldName ~ '[]' : fieldName }}"
+                                           {{ fieldName == 'formazioneSicurezza' ? 'multiple' : '' }}
+                                           accept="image/*,.pdf" data-file-input
+                                           class="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+                                    <span class="shrink-0 rounded-md bg-sf-primary/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-sf-primary pointer-events-none">Scegli</span>
+                                    <span data-file-name class="min-w-0 flex-1 truncate text-xs text-sf-text pointer-events-none">Nessun file</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {# Altre qualifiche #}
+                {{ ui.fileField('altriAttestati', 'altriAttestati[]', 'Ulteriori qualifiche (facoltativo)', 'image/*,.pdf', false, true, 'Puoi selezionare più file.') }}
+
+                {# INPS #}
+                <label class="flex items-start sm:items-center gap-3 rounded-xl border border-sf-primary/15 bg-white px-4 py-3.5 text-sm font-medium text-sf-primary cursor-pointer transition hover:border-sf-primary/30 hover:bg-sf-canvas/35 has-[:checked]:border-sf-gold has-[:checked]:bg-sf-canvas/50">
+                    <input type="checkbox" name="inpsRegistrato" value="1" {{ bozza.inpsRegistrato|default(false) ? 'checked' : '' }}
+                           class="mt-0.5 sm:mt-0 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded border-sf-primary/30 accent-sf-primary text-sf-primary focus:ring-sf-gold">
+                    <span>Registrato al portale INPS per prestazioni occasionali</span>
+                </label>
+            </fieldset>
+
+            {# ---------- 5. Presa visione ---------- #}
+            {% if documentiAziendali is not empty %}
+                <fieldset class="space-y-4">
+                    <legend class="{{ legendCls }}">
+                        <span class="{{ stepCls }}">5</span> Documenti Aziendali e Presa Visione
+                    </legend>
+                    <p class="text-xs sm:text-sm text-sf-text leading-relaxed">Apri ciascun documento e spunta la casella per dichiarare di averlo letto e accettato.</p>
+                    <p id="presa-visione-error" class="hidden text-sm font-medium text-red-700" role="alert">Apri ogni PDF e seleziona la relativa presa visione prima di inviare il modulo.</p>
+
+                    <div class="divide-y divide-sf-primary/10 rounded-xl border border-sf-primary/15 bg-white overflow-hidden">
+                        {% for doc in documentiAziendali %}
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 transition hover:bg-sf-canvas/25 has-[:checked]:bg-sf-canvas/45">
+                                <label class="inline-flex items-start gap-3 text-sm font-medium text-sf-primary cursor-pointer">
+                                    <input type="checkbox" name="documenti[]" value="{{ doc.id }}" required data-document-consent
+                                           class="mt-0.5 h-5 w-5 sm:h-4 sm:w-4 shrink-0 rounded border-sf-primary/30 accent-sf-primary text-sf-primary focus:ring-sf-gold">
+                                    <span>{{ doc.titolo }}</span>
+                                </label>
+                                <a href="{{ path('app_presa_visione_pdf', { id: doc.id, token: token }) }}" target="_blank" rel="noopener" data-document-link
+                                   class="inline-flex w-full sm:w-auto shrink-0 items-center justify-center gap-1.5 rounded-lg border border-sf-gold/60 bg-white px-3.5 py-2 sm:py-1.5 text-xs font-semibold uppercase tracking-wider text-sf-gold-dark transition hover:border-sf-gold hover:bg-sf-gold/10 hover:text-sf-primary">
+                                    Apri PDF
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M11 3a1 1 0 100 2h2.59L8.3 10.29a1 1 0 101.4 1.42L15 6.41V9a1 1 0 102 0V4a1 1 0 00-1-1h-5z"/><path d="M5 5a2 2 0 00-2 2v8a2 2 0 002 2h8a2 2 0 002-2v-3a1 1 0 10-2 0v3H5V7h3a1 1 0 000-2H5z"/></svg>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            {% endif %}
+
+            {# ---------- Invio (sticky su mobile) ---------- #}
+            <div class="sticky bottom-0 z-10 -mx-5 sm:mx-0 border-t border-sf-primary/10 bg-white/95 px-5 py-4 backdrop-blur sm:static sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-6 sm:backdrop-blur-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <p class="hidden sm:block text-xs text-sf-text">
+                    I campi contrassegnati con <span class="font-semibold text-sf-gold-dark">*</span> sono obbligatori.
+                </p>
+                <button type="submit"
+                        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-sf-primary px-8 py-3.5 sm:py-3 text-xs font-semibold uppercase tracking-widest text-white shadow-sm transition hover:bg-sf-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-sf-gold focus-visible:ring-offset-2 active:scale-[0.99] cursor-pointer">
+                    Invia registrazione
+                    <svg class="h-4 w-4 text-sf-gold" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+            </div>
+        </form>
+
+        </div>{# /card #}
+        </div>{# /wrapper card #}
+    </div>
+
+    <script>
+        (function () {
+            const form = document.querySelector('form');
+            if (!form) return;
+
+            const draftStatus = form.querySelector('[data-draft-status]');
+            let draftTimer;
+            let savingDraft = false;
+            let draftDirty = false;
+            const saveDraft = async (keepalive = false) => {
+                if (savingDraft || !draftDirty) return;
+                savingDraft = true;
+                if (draftStatus) draftStatus.textContent = 'Salvataggio bozza…';
+                const data = new FormData(form);
+                for (const key of [...data.keys()]) {
+                    if (key === 'cv' || key === 'foto' || key === 'documentoIdentita' || key === 'attestatoHaccp' || key === 'formazioneSicurezza[]' || key === 'primoSoccorso' || key === 'antincendio' || key === 'blsd' || key === 'altriAttestati[]' || key.startsWith('scadenze[') || key === 'scadenzaAltriAttestati' || key === 'documenti[]') data.delete(key);
+                }
+                try {
+                    const response = await fetch(form.dataset.draftUrl, {
+                        method: 'POST', body: data, credentials: 'same-origin', keepalive,
+                        headers: { Accept: 'application/json' },
+                    });
+                    if (!response.ok) throw new Error('Salvataggio non riuscito. Riprova tra poco.');
+                    draftDirty = false;
+                    if (draftStatus) draftStatus.textContent = 'Bozza salvata.';
+                } catch (error) {
+                    if (draftStatus) draftStatus.textContent = error.message || 'Bozza non salvata.';
+                } finally {
+                    savingDraft = false;
+                }
+            };
+            form.addEventListener('input', () => {
+                draftDirty = true;
+                if (draftStatus) draftStatus.textContent = 'Modifiche da salvare…';
+                clearTimeout(draftTimer);
+                draftTimer = setTimeout(() => saveDraft(), 700);
+            });
+            form.addEventListener('change', () => {
+                draftDirty = true;
+                clearTimeout(draftTimer);
+                draftTimer = setTimeout(() => saveDraft(), 200);
+            });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') saveDraft(true);
+            });
+            window.addEventListener('pagehide', () => saveDraft(true));
+            form.addEventListener('submit', () => {
+                clearTimeout(draftTimer);
+            });
+
+            const documentCheckboxes = [...document.querySelectorAll('[data-document-consent]')];
+            const documentError = document.getElementById('presa-visione-error');
+            document.querySelectorAll('[data-document-link]').forEach((link) => {
+                link.addEventListener('click', () => {
+                    const checkbox = link.closest('div')?.querySelector('[data-document-consent]');
+                    if (checkbox) checkbox.disabled = false;
+                }, { once: true });
+            });
+            form.addEventListener('submit', (event) => {
+                if (documentCheckboxes.some((checkbox) => checkbox.disabled || !checkbox.checked)) {
+                    event.preventDefault();
+                    documentError?.classList.remove('hidden');
+                    documentError?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    documentError?.classList.add('hidden');
+                }
+            });
+
+            // --- Nome file selezionato + controllo dimensione massima ---
+            form.querySelectorAll('[data-file-input]').forEach(function (input) {
+                const dropzone = input.closest('[data-file-dropzone]');
+                const label = input.parentElement.querySelector('[data-file-name]');
+                if (!label) return;
+                const empty = label.textContent;
+                const maxMb = input.id === 'foto' ? 5 : 10;
+                const maxBytes = maxMb * 1024 * 1024;
+                input.addEventListener('change', function () {
+                    input.setCustomValidity('');
+                    const files = input.files ? Array.from(input.files) : [];
+                    const tooBig = files.find(function (f) { return f.size > maxBytes; });
+                    if (tooBig) {
+                        input.value = '';
+                        label.textContent = empty;
+                        label.classList.remove('text-sf-primary', 'font-medium');
+                        if (dropzone) {
+                            dropzone.classList.remove('border-solid', 'border-sf-gold/70', 'bg-sf-gold/5');
+                            dropzone.classList.add('border-dashed');
+                        }
+                        input.setCustomValidity('Il file "' + tooBig.name + '" supera la dimensione massima di ' + maxMb + ' MB.');
+                        input.reportValidity();
+                        return;
+                    }
+                    const n = files.length;
+                    if (n === 0) {
+                        label.textContent = empty;
+                        label.classList.remove('text-sf-primary', 'font-medium');
+                        if (dropzone) {
+                            dropzone.classList.remove('border-solid', 'border-sf-gold/70', 'bg-sf-gold/5');
+                            dropzone.classList.add('border-dashed');
+                        }
+                    } else {
+                        label.textContent = n === 1 ? input.files[0].name : n + ' file selezionati';
+                        label.classList.add('text-sf-primary', 'font-medium');
+                        if (dropzone) {
+                            dropzone.classList.remove('border-dashed');
+                            dropzone.classList.add('border-solid', 'border-sf-gold/70', 'bg-sf-gold/5');
+                        }
+                    }
+                });
+            });
+
+            // --- Dropdown multi-select competenze ---
+            const compDropdown = document.getElementById('competenze-dropdown');
+            const compToggle = document.getElementById('competenze-toggle');
+            const compMenu = document.getElementById('competenze-menu');
+            const compSummary = document.getElementById('competenze-summary');
+            const compCount = document.getElementById('competenze-count');
+            const compChevron = document.getElementById('competenze-chevron');
+            const compError = document.getElementById('competenze-error');
+            const compChecks = form.querySelectorAll('[data-competenza]');
+
+            function updateCompetenzeUI() {
+                const selected = Array.from(compChecks).filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+                if (selected.length === 0) {
+                    compSummary.textContent = 'Seleziona una o più competenze...';
+                    compSummary.classList.add('text-sf-text/70');
+                    if (compCount) compCount.classList.add('hidden');
+                } else {
+                    compSummary.textContent = selected.join(', ');
+                    compSummary.classList.remove('text-sf-text/70');
+                    if (compCount) {
+                        compCount.textContent = selected.length;
+                        compCount.classList.remove('hidden');
+                    }
+                    if (compError) compError.classList.add('hidden');
+                }
+                return selected.length > 0;
+            }
+
+            if (compToggle && compMenu) {
+                compToggle.addEventListener('click', function () {
+                    const isOpen = !compMenu.classList.contains('hidden');
+                    compMenu.classList.toggle('hidden', isOpen);
+                    compToggle.setAttribute('aria-expanded', String(!isOpen));
+                    if (compChevron) compChevron.classList.toggle('rotate-180', !isOpen);
+                });
+                document.addEventListener('click', function (e) {
+                    if (compDropdown && !compDropdown.contains(e.target)) {
+                        compMenu.classList.add('hidden');
+                        compToggle.setAttribute('aria-expanded', 'false');
+                        if (compChevron) compChevron.classList.remove('rotate-180');
+                    }
+                });
+            }
+            compChecks.forEach(function (c) { c.addEventListener('change', updateCompetenzeUI); });
+            updateCompetenzeUI();
+
+            // --- Esperienze oppure CV ---
+            const esperienze = document.getElementById('esperienze');
+            const cv = document.getElementById('cv');
+            if (!esperienze || !cv) return;
+
+            function validateCvOrEsperienze() {
+                const hasEsperienze = esperienze.value.trim() !== '';
+                const hasCv = cv.files && cv.files.length > 0;
+                if (!hasEsperienze && !hasCv) {
+                    esperienze.setCustomValidity('Inserisci le tue esperienze lavorative oppure carica il CV.');
+                } else {
+                    esperienze.setCustomValidity('');
+                }
+            }
+
+            esperienze.addEventListener('input', validateCvOrEsperienze);
+            cv.addEventListener('change', validateCvOrEsperienze);
+            form.addEventListener('submit', function (e) {
+                validateCvOrEsperienze();
+                if (!updateCompetenzeUI()) {
+                    e.preventDefault();
+                    if (compError) compError.classList.remove('hidden');
+                    if (compToggle) compToggle.focus();
+                }
+            });
+        })();
+    </script>
+</main>
+{% endblock %}

@@ -121,5 +121,5 @@ The application can tell what exists:
   or removed. Read the sections of the recent versions before you use a
   component;
 - the source and the docblocks in `vendor/`;
-- https://symfony.com/doc/current/, switched to the version of `composer.json`
+- <https://symfony.com/doc/current/>, switched to the version of `composer.json`
   when it differs.

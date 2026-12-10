@@ -1,0 +1,180 @@
+﻿{% extends 'segreteria/base.html.twig' %}
+
+{% block title %}Inviti · Segreteria · Stand Florio{% endblock %}
+
+{% block body %}
+    <div class="space-y-6">
+        <div class="border-b border-sf-primary/15 pb-5">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold-dark">Stand Florio · Segreteria</p>
+            <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Inviti</h1>
+            <p class="text-xs text-sf-text mt-1">Genera e gestisci i link di invito per la presa visione dei documenti.</p>
+        </div>
+
+        {% for message in app.flashes('success') %}
+            <div class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        {% set invitoTelefoni = app.flashes('invito_telefono') %}
+        {% set invitoNomi = app.flashes('invito_nome') %}
+        {% for link in app.flashes('invito_link') %}
+            {% set tel = invitoTelefoni[loop.index0]|default('') %}
+            {% set nome = invitoNomi[loop.index0]|default('') %}
+            {% set waText = ('Ciao ' ~ nome ~ ', ecco il tuo link personale per completare la procedura di accreditamento Stand Florio: ' ~ link)|url_encode %}
+            <div class="rounded-xl bg-sf-primary text-white border-2 border-sf-gold p-4 space-y-2">
+                <div class="text-[11px] font-semibold uppercase tracking-widest text-sf-gold">Link invito generato (copialo o invialo ora)</div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input type="text" readonly value="{{ link }}" id="invito-link-input"
+                           class="flex-1 rounded-lg bg-sf-dark border border-white/15 px-3 py-2 text-xs font-mono text-white focus:outline-none">
+                    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('invito-link-input').value)"
+                            class="rounded-lg bg-sf-gold px-4 py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-gold-dark hover:text-white transition">
+                        Copia link
+                    </button>
+                    {% if tel %}
+                        <a href="https://wa.me/{{ tel }}?text={{ waText }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-emerald-500 transition">
+                            Invia su WhatsApp
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+
+        {% for message in app.flashes('error') %}
+            <div class="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2 mb-4">
+                Nuovo contatto / Pre-registrazione
+            </h2>
+            <form method="post" action="{{ path('app_segreteria_inviti_nuovo_contatto') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+                <input type="hidden" name="_token" value="{{ csrf_token('invito_nuovo_contatto') }}">
+                <div>
+                    <label for="nc-nome" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Nome *</label>
+                    <input type="text" id="nc-nome" name="nome" maxlength="100" required placeholder="es. Maurizio"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div>
+                    <label for="nc-cognome" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Cognome *</label>
+                    <input type="text" id="nc-cognome" name="cognome" maxlength="100" required placeholder="es. Alaimo"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div>
+                    <label for="nc-telefono" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Telefono *</label>
+                    <input type="tel" id="nc-telefono" name="telefono" maxlength="20" pattern="^\+?[0-9][0-9\s().-]{5,19}$" required placeholder="es. 3331234567"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div>
+                    <label for="nc-scadeIl" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Scadenza</label>
+                    <input type="date" id="nc-scadeIl" name="scadeIl"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div class="sm:col-span-4">
+                    <button type="submit"
+                            class="rounded-lg bg-sf-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-gold hover:bg-sf-dark transition">
+                        Crea contatto e genera invito
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6">
+            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2 mb-4">
+                Nuovo invito (candidato già registrato)
+            </h2>
+            <form method="post" action="{{ path('app_segreteria_inviti_create') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                <input type="hidden" name="_token" value="{{ csrf_token('invito_create') }}">
+                <div class="sm:col-span-2">
+                    <label for="collaboratoreId" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Candidato *</label>
+                    <select id="collaboratoreId" name="collaboratoreId" required
+                            class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                        <option value="">Seleziona un candidato...</option>
+                        {% for collaboratore in collaboratori %}
+                            <option value="{{ collaboratore.id }}">
+                                {{ collaboratore.nome }} {{ collaboratore.cognome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="scadeIl" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Scadenza</label>
+                    <input type="date" id="scadeIl" name="scadeIl"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div class="sm:col-span-3">
+                    <button type="submit"
+                            class="rounded-lg bg-sf-gold px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-primary hover:bg-sf-gold-dark hover:text-white transition">
+                        Genera invito
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+            {% if inviti is empty %}
+                <p class="p-8 text-center text-sm text-sf-text">Nessun invito generato.</p>
+            {% else %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-sf-primary/10 text-sm">
+                        <thead class="bg-sf-primary text-left text-[11px] font-semibold uppercase tracking-widest text-white/90">
+                            <tr>
+                                <th class="px-6 py-4">Candidato</th>
+                                <th class="px-6 py-4">Creato da</th>
+                                <th class="px-6 py-4">Scadenza</th>
+                                <th class="px-6 py-4">Stato</th>
+                                <th class="px-6 py-4 text-right">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sf-primary/10 bg-white">
+                            {% for invito in inviti %}
+                                {% set scaduto = invito.scadeIl <= now %}
+                                {% set revocato = invito.revocatoIl is not null %}
+                                {% set completato = invito.completatoIl is not null %}
+                                <tr class="hover:bg-sf-canvas/50 transition">
+                                    <td class="px-6 py-4 font-semibold text-sf-primary">
+                                        <a href="{{ path('app_segreteria_collaboratore_show', { id: invito.collaboratore.id }) }}" class="hover:text-sf-gold-dark transition">
+                                            {{ invito.collaboratore.nome }} {{ invito.collaboratore.cognome }}
+                                        </a>
+                                    </td>
+                                    <td class="px-6 py-4 text-xs text-sf-text">
+                                        {{ invito.creatoDaStaff.email }}
+                                    </td>
+                                    <td class="px-6 py-4 text-xs text-sf-primary">
+                                        {{ invito.scadeIl|date('d/m/Y H:i') }}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex rounded-full border px-3 py-0.5 text-[10px] font-semibold uppercase tracking-widest {{ (scaduto or revocato) ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                                            {{ revocato ? 'Revocato' : (completato ? 'Completato' : (scaduto ? 'Scaduto' : (invito.apertoIl ? 'Aperto' : 'Attivo'))) }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        {% if not revocato and not completato %}
+                                            <form method="post" action="{{ path('app_segreteria_inviti_delete', { id: invito.id }) }}" data-confirm="Eliminare questo invito?">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('invito_delete_' ~ invito.id) }}">
+                                                <button type="submit" class="text-xs font-semibold uppercase tracking-wider text-red-600 hover:text-red-800 transition cursor-pointer">
+                                                    Elimina
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+

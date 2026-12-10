@@ -1,3 +1,14 @@
+:root {
+    --sf-primary: #394658;
+    --sf-primary-dark: #2B3544;
+    --sf-gold: #CAA540;
+    --sf-gold-dark: #B59030;
+    --sf-text: #757575;
+    --sf-canvas: #F2F2F3;
+}
+
 body {
-    background-color: skyblue;
+    font-family: 'Montserrat', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--sf-canvas);
+    color: var(--sf-primary);
 }

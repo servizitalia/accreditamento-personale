@@ -1,0 +1,51 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Accedi · Stand Florio{% endblock %}
+
+{% block body %}
+    <div class="max-w-md mx-auto bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+        <div class="h-1 bg-sf-gold"></div>
+        <div class="p-8">
+            <div class="text-center mb-7">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold">Stand Florio</p>
+                <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Accedi</h1>
+                <p class="text-xs text-sf-text mt-1.5">Area riservata e accreditamento personale</p>
+            </div>
+
+            {% if error %}
+                <div class="mb-5 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                </div>
+            {% endif %}
+
+            {% if app.user %}
+                <div class="mb-5 rounded-lg bg-sf-canvas border border-sf-primary/15 px-4 py-3 text-sm text-sf-primary">
+                    Sei autenticato come <strong>{{ app.user.userIdentifier }}</strong>.
+                    <a href="{{ path('app_logout') }}" class="underline font-semibold text-sf-gold-dark hover:text-sf-primary ml-1">Esci</a>
+                </div>
+            {% endif %}
+
+            <form method="post" class="space-y-5">
+                <div>
+                    <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Password</label>
+                    <input type="password" name="_password" id="password" autocomplete="current-password" required
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                </div>
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit"
+                        class="w-full rounded-lg bg-sf-primary px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-white hover:bg-sf-dark transition focus:outline-none focus:ring-2 focus:ring-sf-gold focus:ring-offset-2">
+                    Accedi
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+

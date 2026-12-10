@@ -1,0 +1,25 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Registrazione inviata · Stand Florio{% endblock %}
+
+{% block header %}{% endblock %}
+
+{% block body %}
+    <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+        <div class="bg-sf-primary px-6 sm:px-8 py-6 border-b-2 border-sf-gold">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold">Stand Florio · Palermo</p>
+            <h1 class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-white mt-1">Candidatura Inviata</h1>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-4 text-sm text-sf-primary">
+            {% if giaInviato|default(false) %}
+                <p>Questo modulo è già stato compilato e inviato.</p>
+                <p class="text-sf-text">Non è possibile inviarlo nuovamente. Lo staff ha già ricevuto i tuoi dati e ti contatterà a breve.</p>
+            {% else %}
+                <p>Il tuo modulo di accreditamento è stato ricevuto correttamente.</p>
+                <p class="text-sf-text">Il link di invito non è più utilizzabile per nuove modifiche. Lo staff esaminerà i tuoi dati e ti contatterà a breve.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+

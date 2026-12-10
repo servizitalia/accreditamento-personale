@@ -1,11 +1,36 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="it">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <title>{% block title %}Stand Florio · Accreditamento{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><rect width=%22128%22 height=%22128%22 rx=%2224%22 fill=%22%23394658%22/><text x=%2250%25%22 y=%2254%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22Montserrat,sans-serif%22 font-weight=%22600%22 font-size=%2262%22 fill=%22%23CAA540%22>SF</text></svg>">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
         {% block stylesheets %}
+            <script src="https://cdn.tailwindcss.com"></script>
+            <script>
+                tailwind.config = {
+                    theme: {
+                        extend: {
+                            fontFamily: {
+                                sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                            },
+                            colors: {
+                                sf: {
+                                    primary: '#394658',
+                                    dark: '#2B3544',
+                                    gold: '#CAA540',
+                                    'gold-dark': '#B59030',
+                                    text: '#757575',
+                                    canvas: '#F2F2F3',
+                                }
+                            }
+                        }
+                    }
+                }
+            </script>
         {% endblock %}
 
         {% block javascripts %}
@@ -19,7 +44,44 @@
         <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
         {% endif %}
     </head>
-    <body>
-        {% block body %}{% endblock %}
+    <body class="bg-sf-canvas text-sf-primary font-sans min-h-screen antialiased flex flex-col">
+        {% block header %}
+        <header class="bg-sf-primary text-white border-b-2 border-sf-gold shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+                <a href="{{ token is defined ? path('app_collaboratore_compila', { token: token }) : path('app_home') }}" class="group flex items-center gap-3">
+                    <span class="flex h-9 w-9 items-center justify-center rounded border border-sf-gold/70 text-xs font-semibold tracking-widest text-sf-gold group-hover:bg-sf-gold group-hover:text-sf-primary transition">
+                        SF
+                    </span>
+                    <span class="flex flex-col leading-tight">
+                        <span class="text-sm sm:text-base font-semibold uppercase tracking-[0.2em] text-white">Stand Florio</span>
+                        <span class="text-[10px] font-medium uppercase tracking-[0.22em] text-sf-gold">Accreditamento Personale</span>
+                    </span>
+                </a>
+
+                <div class="flex items-center gap-4 text-xs">
+                    {% if app.user %}
+                        <span class="hidden sm:inline text-white/75 truncate max-w-[200px]">{{ app.user.userIdentifier }}</span>
+                        <a href="{{ path('app_logout') }}"
+                           class="inline-flex items-center rounded border border-sf-gold/70 px-3 py-1.5 text-[11px] font-medium uppercase tracking-widest text-sf-gold hover:bg-sf-gold hover:text-sf-primary transition">
+                            Esci
+                        </a>
+                    {% elseif app.request.attributes.get('_route') != 'app_login' %}
+                        <a href="{{ path('app_login') }}"
+                           class="inline-flex items-center rounded border border-sf-gold/70 px-3 py-1.5 text-[11px] font-medium uppercase tracking-widest text-sf-gold hover:bg-sf-gold hover:text-sf-primary transition">
+                            Accedi
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+        {% endblock %}
+
+        {% block main %}
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 lg:px-10 py-10">
+            {% block body %}{% endblock %}
+        </main>
+        {% endblock %}
+
     </body>
 </html>
+

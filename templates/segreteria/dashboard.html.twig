@@ -1,0 +1,136 @@
+﻿{% extends 'segreteria/base.html.twig' %}
+
+{% block title %}Candidature · Segreteria · Stand Florio{% endblock %}
+
+{% block body %}
+    <div class="space-y-6">
+        {# Header & Filter #}
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-sf-primary/15 pb-5">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold-dark">Stand Florio · Segreteria</p>
+                <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Candidature</h1>
+                <p class="text-xs text-sf-text mt-1">Gestione delle richieste di accreditamento, stati di avanzamento e documentazione.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <form method="get" action="{{ path('app_segreteria_dashboard') }}" class="flex items-center gap-2">
+                    <label for="stato-filter" class="text-[10px] font-semibold uppercase tracking-widest text-sf-text">Stato</label>
+                    <select id="stato-filter" name="stato" onchange="this.form.submit()"
+                            class="rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary shadow-sm focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition cursor-pointer">
+                        <option value="" {{ not statoFiltro ? 'selected' : '' }}>Tutti gli stati</option>
+                        {% for stato in stati %}
+                            <option value="{{ stato.value }}" {{ statoFiltro == stato.value ? 'selected' : '' }}>
+                                {{ stato.value|replace({'_': ' '})|upper }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if statoFiltro %}
+                        <a href="{{ path('app_segreteria_dashboard') }}"
+                           class="text-[11px] font-semibold uppercase tracking-wider text-sf-gold-dark hover:text-sf-primary underline underline-offset-4 transition">
+                            Reset
+                        </a>
+                    {% endif %}
+                </form>
+
+                <div class="rounded-lg bg-white border border-sf-primary/10 px-4 py-1.5 text-right shadow-sm">
+                    <span class="block text-[10px] font-semibold uppercase tracking-widest text-sf-text">Totale</span>
+                    <span class="text-base font-semibold text-sf-primary">{{ collaboratori|length }}</span>
+                </div>
+            </div>
+        </div>
+
+        {# Table Card #}
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
+            {% if collaboratori is empty %}
+                <div class="px-6 py-16 text-center">
+                    <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-sf-canvas text-sf-gold-dark border border-sf-primary/10">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-semibold text-sf-primary">Nessuna candidatura trovata</p>
+                    <p class="text-xs text-sf-text mt-1">Non ci sono collaboratori corrispondenti al filtro selezionato.</p>
+                </div>
+            {% else %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-sf-primary/10 text-sm">
+                        <thead class="bg-sf-primary text-left text-[11px] font-semibold uppercase tracking-widest text-white/90">
+                            <tr>
+                                <th class="px-6 py-4">Candidato</th>
+                                <th class="px-6 py-4">Contatti</th>
+                                <th class="px-6 py-4">Stato</th>
+                                <th class="px-6 py-4">Data invio</th>
+                                <th class="px-6 py-4 text-right">Azioni</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-sf-primary/10 bg-white">
+                            {% for collaboratore in collaboratori %}
+                                <tr class="group hover:bg-sf-canvas/50 transition">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center gap-3.5">
+                                            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sf-primary text-xs font-semibold uppercase tracking-wider text-sf-gold border border-sf-gold/40">
+                                                {{ collaboratore.nome|slice(0, 1)|upper }}{{ collaboratore.cognome|slice(0, 1)|upper }}
+                                            </div>
+                                            <div>
+                                                <div class="font-semibold text-sf-primary group-hover:text-sf-dark">
+                                                    {{ collaboratore.nome }} {{ collaboratore.cognome }}
+                                                </div>
+                                                {% if collaboratore.disponibilita %}
+                                                    <div class="text-[11px] text-sf-text">{{ collaboratore.disponibilita }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-sf-primary">{{ collaboratore.telefono }}</div>
+                                        {% if collaboratore.email %}
+                                            <div class="text-xs text-sf-text">{{ collaboratore.email }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        {% set statoVal = collaboratore.stato.value %}
+                                        {% set badgeClass = {
+                                            'nuovo_contatto': 'bg-slate-50 text-slate-700 border-slate-200',
+                                            'registrazione_inviata': 'bg-blue-50 text-blue-800 border-blue-200',
+                                            'da_verificare': 'bg-amber-50 text-amber-800 border-amber-200',
+                                            'documentazione_incompleta': 'bg-red-50 text-red-700 border-red-200',
+                                            'accreditato': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                                            'convocabile': 'bg-teal-50 text-teal-800 border-teal-200',
+                                            'sospeso': 'bg-orange-50 text-orange-800 border-orange-200'
+                                        }[statoVal]|default('bg-sf-gold/15 text-sf-primary border-sf-gold/40') %}
+                                        <span class="inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-widest {{ badgeClass }}">
+                                            {{ statoVal|replace({'_': ' '})|upper }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-xs text-sf-text">
+                                        <span class="font-medium text-sf-primary">{{ collaboratore.createdAt|date('d/m/Y') }}</span>
+                                        <span class="text-sf-text/75 ml-1">{{ collaboratore.createdAt|date('H:i') }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-right">
+                                        <div class="inline-flex items-center gap-3">
+                                            <a href="{{ path('app_segreteria_collaboratore_show', { id: collaboratore.id }) }}"
+                                               class="inline-flex items-center gap-1.5 rounded-lg border border-sf-primary/20 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-sf-primary hover:border-sf-gold hover:bg-sf-primary hover:text-sf-gold transition">
+                                                Dettagli
+                                                <span aria-hidden="true">→</span>
+                                            </a>
+                                            {% if is_granted('ROLE_ADMIN') %}
+                                                <form method="post" action="{{ path('app_segreteria_collaboratore_elimina', { id: collaboratore.id }) }}" data-confirm="Eliminare questa candidatura?">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('collaboratore_elimina_' ~ collaboratore.id) }}">
+                                                    <button type="submit"
+                                                            class="text-xs font-semibold uppercase tracking-wider text-red-600 hover:text-red-800 transition cursor-pointer">
+                                                        Elimina
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+
