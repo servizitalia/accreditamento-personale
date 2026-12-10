@@ -25,7 +25,7 @@
                 </div>
             {% endif %}
 
-            <form method="post" class="space-y-5">
+            <form method="post" data-turbo="false" class="space-y-5">
                 <div>
                     <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Email</label>
                     <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus
