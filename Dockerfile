@@ -27,6 +27,7 @@ COPY . .
 
 RUN [ -f .env ] || touch .env \
     && APP_ENV=prod APP_DEBUG=0 APP_SECRET=build_dummy DATABASE_URL="postgresql://build:build@localhost:5432/build?serverVersion=16" MAILER_DSN="null://null" DEFAULT_URI="http://localhost" php bin/console importmap:install --no-interaction \
+    && APP_ENV=prod APP_DEBUG=0 APP_SECRET=build_dummy DATABASE_URL="postgresql://build:build@localhost:5432/build?serverVersion=16" MAILER_DSN="null://null" DEFAULT_URI="http://localhost" php -d memory_limit=512M bin/console tailwind:build --minify \
     && APP_ENV=prod APP_DEBUG=0 APP_SECRET=build_dummy DATABASE_URL="postgresql://build:build@localhost:5432/build?serverVersion=16" MAILER_DSN="null://null" DEFAULT_URI="http://localhost" php bin/console asset-map:compile \
     && mkdir -p var/cache var/log \
     && chown -R www-data:www-data var

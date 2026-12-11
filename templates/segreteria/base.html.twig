@@ -9,28 +9,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
         {% block stylesheets %}
-            <script src="https://cdn.tailwindcss.com"></script>
-            <script>
-                tailwind.config = {
-                    theme: {
-                        extend: {
-                            fontFamily: {
-                                sans: ['Montserrat', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                            },
-                            colors: {
-                                sf: {
-                                    primary: '#394658',
-                                    dark: '#2B3544',
-                                    gold: '#CAA540',
-                                    'gold-dark': '#B59030',
-                                    text: '#757575',
-                                    canvas: '#F2F2F3',
-                                }
-                            }
-                        }
-                    }
-                }
-            </script>
+            <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
         {% endblock %}
 
         {% block javascripts %}
