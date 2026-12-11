@@ -33,8 +33,9 @@ when@prod:
             result_cache_driver:
                 pool: doctrine.result_cache_pool
 
-    cache:
-        pools:
-            doctrine.result_cache_pool: null
-            doctrine.system_cache_pool:
-                adapter: cache.system
+    framework:
+        cache:
+            pools:
+                doctrine.result_cache_pool: null
+                doctrine.system_cache_pool:
+                    adapter: cache.system
