@@ -25,7 +25,8 @@ RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interactio
 
 COPY . .
 
-RUN APP_ENV=prod APP_DEBUG=0 php bin/console importmap:install --no-interaction \
+RUN [ -f .env ] || touch .env \
+    && APP_ENV=prod APP_DEBUG=0 php bin/console importmap:install --no-interaction \
     && APP_ENV=prod APP_DEBUG=0 php bin/console asset-map:compile \
     && mkdir -p var/cache var/log \
     && chown -R www-data:www-data var
