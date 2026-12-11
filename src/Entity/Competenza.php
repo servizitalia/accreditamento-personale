@@ -13,7 +13,7 @@ class Competenza
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    public private(set) ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
     public string $nome;

@@ -15,7 +15,7 @@ class Collaboratore
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    public private(set) ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\OneToOne(mappedBy: 'collaboratore', targetEntity: DatiRiservati::class, cascade: ['persist', 'remove'])]
     public ?DatiRiservati $datiRiservati = null;

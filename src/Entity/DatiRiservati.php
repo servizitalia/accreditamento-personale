@@ -12,7 +12,7 @@ class DatiRiservati
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    public private(set) ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\OneToOne(inversedBy: 'datiRiservati', targetEntity: Collaboratore::class)]
     #[ORM\JoinColumn(name: 'collaboratore_id', nullable: false, unique: true, onDelete: 'CASCADE')]

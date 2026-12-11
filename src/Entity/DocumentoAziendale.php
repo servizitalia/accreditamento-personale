@@ -15,7 +15,7 @@ class DocumentoAziendale
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    public private(set) ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\Column(length: 30)]
     public string $tipo;

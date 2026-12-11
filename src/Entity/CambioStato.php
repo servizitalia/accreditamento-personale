@@ -11,7 +11,7 @@ class CambioStato
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    public private(set) ?int $id = null;
+    public ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'cambiStato')]
     #[ORM\JoinColumn(name: 'collaboratore_id', nullable: false, onDelete: 'CASCADE')]
