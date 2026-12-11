@@ -3,12 +3,6 @@ when@dev:
     web_profiler:
         toolbar: false
 
-    framework:
-        profiler:
-            excluded_paths:
-                - '^/\.well-known/'
-                - '^/favicon\.ico$'
-
 when@test:
     framework:
         profiler:

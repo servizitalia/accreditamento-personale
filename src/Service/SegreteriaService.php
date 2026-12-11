@@ -42,7 +42,17 @@ readonly class SegreteriaService
 
     public function getCollaboratoreOrFail(int $id): Collaboratore
     {
-        $collaboratore = $this->em->find(Collaboratore::class, $id);
+        $collaboratore = $this->em->createQueryBuilder()
+            ->select('c', 'dr', 'comp', 'doc')
+            ->from(Collaboratore::class, 'c')
+            ->leftJoin('c.datiRiservati', 'dr')
+            ->leftJoin('c.competenzeCatalogo', 'comp')
+            ->leftJoin('c.documenti', 'doc')
+            ->where('c.id = :id')
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+
         if (!$collaboratore) {
             throw new NotFoundHttpException('Collaboratore non trovato.');
         }
@@ -72,19 +82,30 @@ readonly class SegreteriaService
     /** @return list<PresaVisione> */
     public function getPreseVisione(int $collaboratoreId): array
     {
-        return $this->em->getRepository(PresaVisione::class)->findBy(
-            ['collaboratore' => $this->getCollaboratoreOrFail($collaboratoreId)],
-            ['visualizzatoIl' => 'DESC', 'id' => 'DESC'],
-        );
+        return $this->em->createQueryBuilder()
+            ->select('p', 'd')
+            ->from(PresaVisione::class, 'p')
+            ->innerJoin('p.documentoAziendale', 'd')
+            ->where('p.collaboratore = :collaboratoreId')
+            ->setParameter('collaboratoreId', $collaboratoreId)
+            ->orderBy('p.visualizzatoIl', 'DESC')
+            ->addOrderBy('p.id', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     /** @return list<CambioStato> */
     public function getStoricoStati(int $collaboratoreId): array
     {
-        return $this->em->getRepository(CambioStato::class)->findBy(
-            ['collaboratore' => $this->getCollaboratoreOrFail($collaboratoreId)],
-            ['createdAt' => 'DESC'],
-        );
+        return $this->em->createQueryBuilder()
+            ->select('c', 's')
+            ->from(CambioStato::class, 'c')
+            ->leftJoin('c.staff', 's')
+            ->where('c.collaboratore = :collaboratoreId')
+            ->setParameter('collaboratoreId', $collaboratoreId)
+            ->orderBy('c.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function verificaInps(int $collaboratoreId, bool $verificato, Staff $staff): void

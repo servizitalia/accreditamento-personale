@@ -4,12 +4,12 @@
 
 {% block body %}
     <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
-        <div class="bg-sf-primary px-6 sm:px-8 py-5 border-b-2 border-sf-gold">
+        <div class="bg-sf-primary px-4 sm:px-8 py-5 border-b-2 border-sf-gold">
             <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold">Configurazione</p>
-            <h1 class="text-xl font-semibold uppercase tracking-wider text-white mt-0.5">Gestione Competenze</h1>
+            <h1 class="text-lg sm:text-xl font-semibold uppercase tracking-wider text-white mt-0.5">Gestione Competenze</h1>
         </div>
 
-        <div class="p-6 sm:p-8">
+        <div class="p-4 sm:p-8">
             {% for message in app.flashes('success') %}
                 <div class="mb-5 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
                     {{ message }}
@@ -25,9 +25,9 @@
             <form method="post" class="flex flex-col sm:flex-row gap-3 mb-8">
                 <input type="hidden" name="_token" value="{{ csrf_token('competenza_create') }}">
                 <input type="text" name="nome" placeholder="Nuova competenza (es. Sommelier)" maxlength="100" required
-                       class="flex-1 rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                       class="flex-1 rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 <button type="submit"
-                        class="rounded-lg bg-sf-gold px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-primary hover:bg-sf-gold-dark hover:text-white transition">
+                        class="w-full sm:w-auto rounded-lg bg-sf-gold px-5 py-3 sm:py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-primary hover:bg-sf-gold-dark hover:text-white transition cursor-pointer">
                     Aggiungi
                 </button>
             </form>
@@ -37,7 +37,7 @@
             {% else %}
                 <ul class="divide-y divide-sf-primary/10 border border-sf-primary/15 rounded-lg overflow-hidden">
                     {% for comp in competenze %}
-                        <li class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-sf-canvas/50 transition">
+                        <li class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 py-3 text-sm hover:bg-sf-canvas/50 transition">
                             <span class="flex-1 font-medium text-sf-primary">{{ comp.nome }}</span>
                             <div class="flex items-center gap-3">
                                 <button type="button"
@@ -45,12 +45,12 @@
                                         data-action="{{ path('app_competenze_edit', { id: comp.competenzaId }) }}"
                                         data-token="{{ csrf_token('competenza_edit_' ~ comp.competenzaId) }}"
                                         data-nome="{{ comp.nome }}"
-                                        class="rounded-lg bg-sf-primary px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition cursor-pointer">
+                                        class="rounded-lg bg-sf-primary px-3.5 py-2 sm:py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition cursor-pointer">
                                     Modifica
                                 </button>
                                 <form method="post" action="{{ path('app_competenze_delete', { id: comp.competenzaId }) }}" data-confirm="Eliminare questa competenza?">
                                     <input type="hidden" name="_token" value="{{ csrf_token('competenza_delete_' ~ comp.competenzaId) }}">
-                                    <button type="submit" class="text-xs font-semibold uppercase tracking-wider text-red-600 hover:text-red-800 transition cursor-pointer">
+                                    <button type="submit" class="px-2 py-2 sm:p-0 text-xs font-semibold uppercase tracking-wider text-red-600 hover:text-red-800 transition cursor-pointer">
                                         Elimina
                                     </button>
                                 </form>
@@ -73,15 +73,15 @@
                 <div>
                     <label for="edit-competenza-nome" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Nome competenza</label>
                     <input type="text" id="edit-competenza-nome" name="nome" maxlength="100" required
-                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
-                <div class="flex justify-end gap-2 pt-2">
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
                     <button type="button" id="cancel-edit-modal"
-                            class="rounded-lg border border-sf-primary/20 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-canvas transition cursor-pointer">
+                            class="w-full sm:w-auto rounded-lg border border-sf-primary/20 px-4 py-2.5 sm:py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-canvas transition cursor-pointer">
                         Annulla
                     </button>
                     <button type="submit"
-                            class="rounded-lg bg-sf-primary px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition cursor-pointer">
+                            class="w-full sm:w-auto rounded-lg bg-sf-primary px-5 py-2.5 sm:py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition cursor-pointer">
                         Salva modifiche
                     </button>
                 </div>
@@ -117,6 +117,9 @@
             if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
             modal.addEventListener('click', function (e) {
                 if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
             });
         })();
     </script>

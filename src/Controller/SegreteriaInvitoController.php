@@ -29,8 +29,23 @@ final class SegreteriaInvitoController extends AbstractController
     #[Route('', name: 'app_segreteria_inviti', methods: ['GET'])]
     public function index(): Response
     {
-        $inviti = $this->em->getRepository(Invito::class)->findBy([], ['id' => 'DESC']);
-        $collaboratori = $this->em->getRepository(Collaboratore::class)->findBy(['deletedAt' => null], ['cognome' => 'ASC', 'nome' => 'ASC']);
+        $inviti = $this->em->createQueryBuilder()
+            ->select('i', 'c', 's')
+            ->from(Invito::class, 'i')
+            ->innerJoin('i.collaboratore', 'c')
+            ->innerJoin('i.creatoDaStaff', 's')
+            ->orderBy('i.id', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        $collaboratori = $this->em->createQueryBuilder()
+            ->select('c.id', 'c.nome', 'c.cognome')
+            ->from(Collaboratore::class, 'c')
+            ->where('c.deletedAt IS NULL')
+            ->orderBy('c.cognome', 'ASC')
+            ->addOrderBy('c.nome', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
 
         return $this->render('segreteria/inviti.html.twig', [
             'inviti' => $inviti,

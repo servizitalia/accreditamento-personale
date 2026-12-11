@@ -1,4 +1,4 @@
 # yaml-language-server: $schema=../../vendor/symfony/routing/Loader/schema/routing.schema.json
 _security:
-    resource: security.route_loader
+    resource: security.route_loader.logout
     type: service

@@ -8,14 +8,14 @@
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 border-b border-sf-primary/15 pb-5">
             <div>
                 <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold-dark">Stand Florio · Segreteria</p>
-                <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Candidature</h1>
+                <h1 class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Candidature</h1>
                 <p class="text-xs text-sf-text mt-1">Gestione delle richieste di accreditamento, stati di avanzamento e documentazione.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <form method="get" action="{{ path('app_segreteria_dashboard') }}" class="flex items-center gap-2">
-                    <label for="stato-filter" class="text-[10px] font-semibold uppercase tracking-widest text-sf-text">Stato</label>
+            <div class="flex flex-wrap items-center justify-between sm:justify-start gap-3 w-full md:w-auto">
+                <form method="get" action="{{ path('app_segreteria_dashboard') }}" class="flex flex-1 sm:flex-initial items-center gap-2 min-w-0">
+                    <label for="stato-filter" class="text-[10px] font-semibold uppercase tracking-widest text-sf-text shrink-0">Stato</label>
                     <select id="stato-filter" name="stato" onchange="this.form.submit()"
-                            class="rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary shadow-sm focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition cursor-pointer">
+                            class="w-full sm:w-auto min-w-0 rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-xs font-semibold uppercase tracking-wider text-sf-primary shadow-sm focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition cursor-pointer">
                         <option value="" {{ not statoFiltro ? 'selected' : '' }}>Tutti gli stati</option>
                         {% for stato in stati %}
                             <option value="{{ stato.value }}" {{ statoFiltro == stato.value ? 'selected' : '' }}>
@@ -25,13 +25,13 @@
                     </select>
                     {% if statoFiltro %}
                         <a href="{{ path('app_segreteria_dashboard') }}"
-                           class="text-[11px] font-semibold uppercase tracking-wider text-sf-gold-dark hover:text-sf-primary underline underline-offset-4 transition">
+                           class="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-sf-gold-dark hover:text-sf-primary underline underline-offset-4 transition">
                             Reset
                         </a>
                     {% endif %}
                 </form>
 
-                <div class="rounded-lg bg-white border border-sf-primary/10 px-4 py-1.5 text-right shadow-sm">
+                <div class="rounded-lg bg-white border border-sf-primary/10 px-4 py-1.5 text-right shadow-sm shrink-0">
                     <span class="block text-[10px] font-semibold uppercase tracking-widest text-sf-text">Totale</span>
                     <span class="text-base font-semibold text-sf-primary">{{ collaboratori|length }}</span>
                 </div>
@@ -51,7 +51,78 @@
                     <p class="text-xs text-sf-text mt-1">Non ci sono collaboratori corrispondenti al filtro selezionato.</p>
                 </div>
             {% else %}
-                <div class="overflow-x-auto">
+                {% set badgeClasses = {
+                    'nuovo_contatto': 'bg-slate-50 text-slate-700 border-slate-200',
+                    'registrazione_inviata': 'bg-blue-50 text-blue-800 border-blue-200',
+                    'da_verificare': 'bg-amber-50 text-amber-800 border-amber-200',
+                    'documentazione_incompleta': 'bg-red-50 text-red-700 border-red-200',
+                    'accreditato': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+                    'convocabile': 'bg-teal-50 text-teal-800 border-teal-200',
+                    'sospeso': 'bg-orange-50 text-orange-800 border-orange-200'
+                } %}
+
+                {# Vista card per schermi mobili #}
+                <div class="md:hidden divide-y divide-sf-primary/10">
+                    {% for collaboratore in collaboratori %}
+                        {% set statoVal = collaboratore.stato.value %}
+                        {% set badgeClass = badgeClasses[statoVal]|default('bg-sf-gold/15 text-sf-primary border-sf-gold/40') %}
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sf-primary text-xs font-semibold uppercase tracking-wider text-sf-gold border border-sf-gold/40">
+                                        {{ collaboratore.nome|slice(0, 1)|upper }}{{ collaboratore.cognome|slice(0, 1)|upper }}
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="font-semibold text-sf-primary truncate">
+                                            {{ collaboratore.nome }} {{ collaboratore.cognome }}
+                                        </div>
+                                        {% if collaboratore.disponibilita %}
+                                            <div class="text-[11px] text-sf-text truncate">{{ collaboratore.disponibilita }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider {{ badgeClass }}">
+                                    {{ statoVal|replace({'_': ' '})|upper }}
+                                </span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs">
+                                <div class="min-w-0">
+                                    {% if collaboratore.telefono %}
+                                        <a href="tel:{{ collaboratore.telefono }}" class="font-medium text-sf-primary hover:text-sf-gold-dark">{{ collaboratore.telefono }}</a>
+                                    {% endif %}
+                                    {% if collaboratore.email %}
+                                        <a href="mailto:{{ collaboratore.email }}" class="block text-sf-text break-all hover:text-sf-primary">{{ collaboratore.email }}</a>
+                                    {% endif %}
+                                </div>
+                                <div class="text-sf-text shrink-0">
+                                    <span class="font-medium text-sf-primary">{{ collaboratore.createdAt|date('d/m/Y') }}</span>
+                                    <span class="text-sf-text/75 ml-1">{{ collaboratore.createdAt|date('H:i') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 pt-1">
+                                <a href="{{ path('app_segreteria_collaboratore_show', { id: collaboratore.id }) }}"
+                                   class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:border-sf-gold hover:bg-sf-primary hover:text-sf-gold transition">
+                                    Dettagli
+                                    <span aria-hidden="true">→</span>
+                                </a>
+                                {% if is_granted('ROLE_ADMIN') %}
+                                    <form method="post" action="{{ path('app_segreteria_collaboratore_elimina', { id: collaboratore.id }) }}" data-confirm="Eliminare questa candidatura?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('collaboratore_elimina_' ~ collaboratore.id) }}">
+                                        <button type="submit"
+                                                class="rounded-lg border border-red-200 px-3.5 py-2.5 text-xs font-semibold uppercase tracking-wider text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                            Elimina
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Tabella desktop invariata #}
+                <div class="hidden md:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-sf-primary/10 text-sm">
                         <thead class="bg-sf-primary text-left text-[11px] font-semibold uppercase tracking-widest text-white/90">
                             <tr>
@@ -88,15 +159,7 @@
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         {% set statoVal = collaboratore.stato.value %}
-                                        {% set badgeClass = {
-                                            'nuovo_contatto': 'bg-slate-50 text-slate-700 border-slate-200',
-                                            'registrazione_inviata': 'bg-blue-50 text-blue-800 border-blue-200',
-                                            'da_verificare': 'bg-amber-50 text-amber-800 border-amber-200',
-                                            'documentazione_incompleta': 'bg-red-50 text-red-700 border-red-200',
-                                            'accreditato': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                                            'convocabile': 'bg-teal-50 text-teal-800 border-teal-200',
-                                            'sospeso': 'bg-orange-50 text-orange-800 border-orange-200'
-                                        }[statoVal]|default('bg-sf-gold/15 text-sf-primary border-sf-gold/40') %}
+                                        {% set badgeClass = badgeClasses[statoVal]|default('bg-sf-gold/15 text-sf-primary border-sf-gold/40') %}
                                         <span class="inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-widest {{ badgeClass }}">
                                             {{ statoVal|replace({'_': ' '})|upper }}
                                         </span>

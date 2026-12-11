@@ -5,7 +5,7 @@
 {% block body %}
     <div class="max-w-md mx-auto bg-white shadow-sm border border-sf-primary/10 rounded-xl overflow-hidden">
         <div class="h-1 bg-sf-gold"></div>
-        <div class="p-8">
+        <div class="p-5 sm:p-8">
             <div class="text-center mb-7">
                 <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold">Stand Florio</p>
                 <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Accedi</h1>
@@ -29,13 +29,13 @@
                 <div>
                     <label for="username" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Email</label>
                     <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div>
                     <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Password</label>
                     <input type="password" name="_password" id="password" autocomplete="current-password" required
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary placeholder:text-sf-text/60 focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">

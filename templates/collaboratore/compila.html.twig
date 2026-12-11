@@ -102,7 +102,7 @@
                                pattern="^[A-Za-z]{6}[0-9]{2}[A-Za-z][0-9]{2}[A-Za-z][0-9]{3}[A-Za-z]$"
                                title="Inserisci un codice fiscale valido"
                                autocapitalize="characters" autocomplete="off" spellcheck="false" required
-                               value="{{ bozza.codiceFiscale ?? '' }}" class="{{ inputCls }} uppercase tracking-wider font-mono text-sm">
+                               value="{{ bozza.codiceFiscale ?? '' }}" class="{{ inputCls }} uppercase tracking-wider font-mono">
                     </div>
 
                     <div>
@@ -178,7 +178,6 @@
                             </span>
                             <span data-file-name class="min-w-0 flex-1 truncate text-xs text-sf-text pointer-events-none">Nessun file selezionato</span>
                         </div>
-                        <p id="competenze-error" class="hidden mt-1.5 text-xs font-medium text-red-600">Seleziona almeno una competenza.</p>
                     </div>
                 </div>
 
@@ -198,9 +197,9 @@
                         </button>
                         <div id="competenze-menu" class="hidden absolute z-20 mt-1.5 w-full max-h-60 overflow-y-auto rounded-xl border border-sf-primary/15 bg-white shadow-xl shadow-sf-primary/10 divide-y divide-sf-primary/10">
                             {% for comp in competenze %}
-                                <label class="flex items-center gap-3 px-3.5 py-2.5 text-sm text-sf-primary hover:bg-sf-canvas/50 has-[:checked]:bg-sf-canvas/60 has-[:checked]:font-medium cursor-pointer transition">
+                                <label class="flex items-center gap-3 px-3.5 py-3 sm:py-2.5 text-sm text-sf-primary hover:bg-sf-canvas/50 has-[:checked]:bg-sf-canvas/60 has-[:checked]:font-medium cursor-pointer transition">
                                     <input type="checkbox" name="competenze[]" value="{{ comp.nome }}" data-competenza {{ comp.nome in (bozza.competenze ?? []) ? 'checked' : '' }}
-                                           class="h-4 w-4 rounded border-sf-primary/30 accent-sf-primary text-sf-primary focus:ring-sf-gold">
+                                           class="h-5 w-5 sm:h-4 sm:w-4 rounded border-sf-primary/30 accent-sf-primary text-sf-primary focus:ring-sf-gold">
                                     <span>{{ comp.nome }}</span>
                                 </label>
                             {% endfor %}
@@ -227,7 +226,6 @@
                                 <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
                             </svg>
                         </div>
-                        <p id="competenze-error" class="hidden mt-1.5 text-xs font-medium text-red-600">Seleziona almeno una competenza.</p>
                     </div>
                 </div>
             </fieldset>
@@ -316,7 +314,7 @@
             {% endif %}
 
             {# ---------- Invio (sticky su mobile) ---------- #}
-            <div class="sticky bottom-0 z-10 -mx-5 sm:mx-0 border-t border-sf-primary/10 bg-white/95 px-5 py-4 backdrop-blur sm:static sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-6 sm:backdrop-blur-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="sticky bottom-0 z-10 -mx-5 sm:mx-0 border-t border-sf-primary/10 bg-white/95 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-6 sm:backdrop-blur-none flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <p class="hidden sm:block text-xs text-sf-text">
                     I campi contrassegnati con <span class="font-semibold text-sf-gold-dark">*</span> sono obbligatori.
                 </p>

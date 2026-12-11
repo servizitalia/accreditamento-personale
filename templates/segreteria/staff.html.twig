@@ -5,7 +5,7 @@
 {% block body %}
     <div class="space-y-6">
         <div class="border-b border-sf-primary/15 pb-5">
-            <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary">Staff e Ruoli</h1>
+            <h1 class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-sf-primary">Staff e Ruoli</h1>
             <p class="text-xs text-sf-text mt-1">Gestisci gli account dello staff e i rispettivi permessi di accesso.</p>
         </div>
 
@@ -21,24 +21,24 @@
             </div>
         {% endfor %}
 
-        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6 space-y-4">
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-4 sm:p-6 space-y-4">
             <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2">Nuovo membro staff</h2>
             <form method="post" action="{{ path('app_segreteria_staff_crea') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <input type="hidden" name="_token" value="{{ csrf_token('staff_crea') }}">
                 <div>
                     <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-sf-text mb-1">Email</label>
                     <input type="email" id="email" name="email" required
-                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
                 </div>
                 <div>
                     <label for="password" class="block text-xs font-semibold uppercase tracking-wider text-sf-text mb-1">Password</label>
                     <input type="password" id="password" name="password" minlength="8" maxlength="255" required
-                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
                 </div>
                 <div class="sm:col-span-2">
                     <label for="role" class="block text-xs font-semibold uppercase tracking-wider text-sf-text mb-1">Ruolo</label>
                     <select id="role" name="role" required
-                            class="w-full sm:w-64 rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                            class="w-full sm:w-64 rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 sm:py-2 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
                         {% for roleKey, roleLabel in ruoliDisponibili %}
                             <option value="{{ roleKey }}" {{ roleKey == 'ROLE_SEGRETERIA' ? 'selected' : '' }}>
                                 {{ roleLabel }}
@@ -48,14 +48,14 @@
                 </div>
                 <div class="sm:col-span-2">
                     <button type="submit"
-                            class="rounded-lg bg-sf-primary px-5 py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-sf-dark transition">
+                            class="w-full sm:w-auto rounded-lg bg-sf-primary px-5 py-2.5 sm:py-2 text-xs font-semibold uppercase tracking-widest text-white hover:bg-sf-dark transition cursor-pointer">
                         Crea account
                     </button>
                 </div>
             </form>
         </div>
 
-        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6 space-y-4">
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-4 sm:p-6 space-y-4">
             <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2">Membri attuali</h2>
             {% if staff is empty %}
                 <p class="text-sm text-sf-text">Nessun membro dello staff presente.</p>
@@ -63,18 +63,18 @@
                 <ul class="divide-y divide-sf-primary/10">
                     {% for membro in staff %}
                         <li class="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <div class="text-sm font-semibold text-sf-primary">{{ membro.email }}</div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-semibold text-sf-primary break-all">{{ membro.email }}</div>
                                 <div class="text-xs text-sf-text mt-0.5">
                                     Creato il {{ membro.createdAt|date('d/m/Y H:i') }}
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-3">
-                                <form method="post" action="{{ path('app_segreteria_staff_ruoli', { id: membro.id }) }}" class="flex flex-wrap items-center gap-2">
+                            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3">
+                                <form method="post" action="{{ path('app_segreteria_staff_ruoli', { id: membro.id }) }}" class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2">
                                     <input type="hidden" name="_token" value="{{ csrf_token('staff_ruoli_' ~ membro.id) }}">
                                     <select name="role"
-                                            class="rounded-lg border border-sf-primary/20 bg-white px-3 py-1.5 text-xs text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
+                                            class="w-full sm:w-auto rounded-lg border border-sf-primary/20 bg-white px-3 py-2 sm:py-1.5 text-base sm:text-xs text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold">
                                         {% for roleKey, roleLabel in ruoliDisponibili %}
                                             <option value="{{ roleKey }}" {{ roleKey in membro.roles ? 'selected' : '' }}>
                                                 {{ roleLabel }}
@@ -82,7 +82,7 @@
                                         {% endfor %}
                                     </select>
                                     <button type="submit"
-                                            class="rounded-lg bg-sf-primary px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition">
+                                            class="w-full sm:w-auto rounded-lg bg-sf-primary px-4 py-2 sm:py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white hover:bg-sf-dark transition cursor-pointer">
                                         Salva ruolo
                                     </button>
                                 </form>
@@ -92,7 +92,7 @@
                                           data-confirm="Eliminare questo account staff?">
                                         <input type="hidden" name="_token" value="{{ csrf_token('staff_elimina_' ~ membro.id) }}">
                                         <button type="submit"
-                                                class="rounded-lg border border-red-300 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-red-700 hover:bg-red-50 transition">
+                                                class="w-full sm:w-auto rounded-lg border border-red-300 px-3 py-2 sm:py-1.5 text-[11px] font-semibold uppercase tracking-wider text-red-700 hover:bg-red-50 transition cursor-pointer">
                                             Elimina
                                         </button>
                                     </form>

@@ -6,7 +6,7 @@
     <div class="space-y-6">
         <div class="border-b border-sf-primary/15 pb-5">
             <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-sf-gold-dark">Stand Florio · Segreteria</p>
-            <h1 class="text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Inviti</h1>
+            <h1 class="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-sf-primary mt-1">Inviti</h1>
             <p class="text-xs text-sf-text mt-1">Genera e gestisci i link di invito per la presa visione dei documenti.</p>
         </div>
 
@@ -25,15 +25,15 @@
             <div class="rounded-xl bg-sf-primary text-white border-2 border-sf-gold p-4 space-y-2">
                 <div class="text-[11px] font-semibold uppercase tracking-widest text-sf-gold">Link invito generato (copialo o invialo ora)</div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input type="text" readonly value="{{ link }}" id="invito-link-input"
-                           class="flex-1 rounded-lg bg-sf-dark border border-white/15 px-3 py-2 text-xs font-mono text-white focus:outline-none">
-                    <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('invito-link-input').value)"
-                            class="rounded-lg bg-sf-gold px-4 py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-gold-dark hover:text-white transition">
+                    <input type="text" readonly value="{{ link }}" data-invito-link
+                           class="flex-1 rounded-lg bg-sf-dark border border-white/15 px-3 py-2.5 sm:py-2 text-xs font-mono text-white focus:outline-none">
+                    <button type="button" data-copy-invito-link
+                            class="rounded-lg bg-sf-gold px-4 py-2.5 sm:py-2 text-xs font-semibold uppercase tracking-wider text-sf-primary hover:bg-sf-gold-dark hover:text-white transition cursor-pointer">
                         Copia link
                     </button>
                     {% if tel %}
                         <a href="https://wa.me/{{ tel }}?text={{ waText }}" target="_blank" rel="noopener"
-                           class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-emerald-500 transition">
+                           class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 sm:py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-emerald-500 transition">
                             Invia su WhatsApp
                         </a>
                     {% endif %}
@@ -47,7 +47,7 @@
             </div>
         {% endfor %}
 
-        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6">
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-4 sm:p-6">
             <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2 mb-4">
                 Nuovo contatto / Pre-registrazione
             </h2>
@@ -56,37 +56,37 @@
                 <div>
                     <label for="nc-nome" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Nome *</label>
                     <input type="text" id="nc-nome" name="nome" maxlength="100" required placeholder="es. Maurizio"
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div>
                     <label for="nc-cognome" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Cognome *</label>
                     <input type="text" id="nc-cognome" name="cognome" maxlength="100" required placeholder="es. Alaimo"
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div>
                     <label for="nc-telefono" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Telefono *</label>
-                    <input type="tel" id="nc-telefono" name="telefono" maxlength="20" pattern="^\+?[0-9][0-9\s().-]{5,19}$" required placeholder="es. 3331234567"
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                    <input type="tel" id="nc-telefono" name="telefono" maxlength="20" pattern="^\+?[0-9][0-9\s().-]{5,19}$" required placeholder="es. 3331234567" inputmode="tel"
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div>
                     <label for="nc-scadeIl" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Scadenza</label>
                     <input type="date" id="nc-scadeIl" name="scadeIl"
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div class="sm:col-span-4">
                     <button type="submit"
-                            class="rounded-lg bg-sf-primary px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-gold hover:bg-sf-dark transition">
+                            class="w-full sm:w-auto rounded-lg bg-sf-primary px-6 py-3 sm:py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-gold hover:bg-sf-dark transition cursor-pointer">
                         Crea contatto e genera invito
                     </button>
                 </div>
             </form>
         </div>
 
-        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-6">
+        <div class="bg-white shadow-sm border border-sf-primary/10 rounded-xl p-4 sm:p-6">
             <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-sf-gold-dark border-b border-sf-primary/10 pb-2 mb-4">
                 Nuovo invito (candidato già registrato)
             </h2>
@@ -95,7 +95,7 @@
                 <div class="sm:col-span-2">
                     <label for="collaboratoreId" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Candidato *</label>
                     <select id="collaboratoreId" name="collaboratoreId" required
-                            class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                            class="w-full rounded-lg border border-sf-primary/20 bg-white px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                         <option value="">Seleziona un candidato...</option>
                         {% for collaboratore in collaboratori %}
                             <option value="{{ collaboratore.id }}">
@@ -108,12 +108,12 @@
                 <div>
                     <label for="scadeIl" class="block text-xs font-semibold uppercase tracking-wider text-sf-primary mb-1.5">Scadenza</label>
                     <input type="date" id="scadeIl" name="scadeIl"
-                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-2.5 text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
+                           class="w-full rounded-lg border border-sf-primary/20 bg-sf-canvas/40 px-3.5 py-3 sm:py-2.5 text-base sm:text-sm text-sf-primary focus:border-sf-gold focus:bg-white focus:outline-none focus:ring-1 focus:ring-sf-gold transition">
                 </div>
 
                 <div class="sm:col-span-3">
                     <button type="submit"
-                            class="rounded-lg bg-sf-gold px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-primary hover:bg-sf-gold-dark hover:text-white transition">
+                            class="w-full sm:w-auto rounded-lg bg-sf-gold px-6 py-3 sm:py-2.5 text-xs font-semibold uppercase tracking-widest text-sf-primary hover:bg-sf-gold-dark hover:text-white transition cursor-pointer">
                         Genera invito
                     </button>
                 </div>
@@ -124,7 +124,43 @@
             {% if inviti is empty %}
                 <p class="p-8 text-center text-sm text-sf-text">Nessun invito generato.</p>
             {% else %}
-                <div class="overflow-x-auto">
+                {# Vista card per schermi mobili #}
+                <div class="md:hidden divide-y divide-sf-primary/10">
+                    {% for invito in inviti %}
+                        {% set scaduto = invito.scadeIl <= now %}
+                        {% set revocato = invito.revocatoIl is not null %}
+                        {% set completato = invito.completatoIl is not null %}
+                        <div class="p-4 space-y-2.5">
+                            <div class="flex items-start justify-between gap-3">
+                                <a href="{{ path('app_segreteria_collaboratore_show', { id: invito.collaboratore.id }) }}" class="font-semibold text-sf-primary hover:text-sf-gold-dark transition">
+                                    {{ invito.collaboratore.nome }} {{ invito.collaboratore.cognome }}
+                                </a>
+                                <span class="shrink-0 inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider {{ (scaduto or revocato) ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200' }}">
+                                    {{ revocato ? 'Revocato' : (completato ? 'Completato' : (scaduto ? 'Scaduto' : (invito.apertoIl ? 'Aperto' : 'Attivo'))) }}
+                                </span>
+                            </div>
+
+                            <div class="text-xs text-sf-text space-y-1">
+                                <div class="break-all"><span class="font-semibold text-sf-primary/75">Creato da:</span> {{ invito.creatoDaStaff.email }}</div>
+                                <div><span class="font-semibold text-sf-primary/75">Scadenza:</span> {{ invito.scadeIl|date('d/m/Y H:i') }}</div>
+                            </div>
+
+                            {% if not revocato and not completato %}
+                                <div class="pt-1">
+                                    <form method="post" action="{{ path('app_segreteria_inviti_delete', { id: invito.id }) }}" data-confirm="Eliminare questo invito?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('invito_delete_' ~ invito.id) }}">
+                                        <button type="submit" class="w-full rounded-lg border border-red-200 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-red-600 hover:bg-red-50 transition cursor-pointer">
+                                            Elimina invito
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {# Tabella desktop invariata #}
+                <div class="hidden md:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-sf-primary/10 text-sm">
                         <thead class="bg-sf-primary text-left text-[11px] font-semibold uppercase tracking-widest text-white/90">
                             <tr>
@@ -175,6 +211,24 @@
             {% endif %}
         </div>
     </div>
+
+    <script>
+        document.querySelectorAll('[data-copy-invito-link]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const input = btn.parentElement?.querySelector('[data-invito-link]');
+                if (!input) return;
+                const defaultLabel = btn.textContent;
+                try {
+                    await navigator.clipboard.writeText(input.value);
+                    btn.textContent = 'Copiato!';
+                } catch {
+                    input.select();
+                    btn.textContent = 'Selezionato';
+                }
+                setTimeout(() => { btn.textContent = defaultLabel; }, 2000);
+            });
+        });
+    </script>
 {% endblock %}
 
 
