@@ -122,11 +122,11 @@
 
                     <div>
                         <label for="dataNascita" class="{{ labelCls }}">Data di nascita <span class="text-sf-gold-dark">*</span></label>
-                        {# max = 18 anni fa: il selettore nativo del telefono impedisce date da minorenne #}
+                        {# max = 16 anni fa: il selettore nativo del telefono impedisce date sotto l'età minima #}
                         <input type="date" id="dataNascita" name="dataNascita" value="{{ bozza.dataNascita ?? '' }}" required autocomplete="bday"
-                               min="1900-01-01" max="{{ 'now'|date_modify('-18 years')|date('Y-m-d') }}"
+                               min="1900-01-01" max="{{ 'now'|date_modify('-16 years')|date('Y-m-d') }}"
                                class="{{ inputCls }} block text-left">
-                        <p class="mt-1.5 text-xs text-sf-text/85">Devi essere maggiorenne.</p>
+                        <p class="mt-1.5 text-xs text-sf-text/85">Devi avere almeno 16 anni.</p>
                     </div>
                 </div>
             </fieldset>

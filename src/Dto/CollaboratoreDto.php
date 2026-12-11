@@ -42,7 +42,7 @@ readonly class CollaboratoreDto
 
         #[Assert\NotNull(groups: ['compila'], message: 'La data di nascita è obbligatoria.')]
         #[Assert\GreaterThanOrEqual('1900-01-01', message: 'La data di nascita non è valida.')]
-        #[Assert\LessThanOrEqual('-18 years', message: 'Devi avere almeno 18 anni.')]
+        #[Assert\LessThanOrEqual('-16 years', message: 'Devi avere almeno 16 anni.')]
         public ?\DateTimeImmutable $dataNascita = null,
 
         #[Assert\Count(min: 1, max: 50, minMessage: 'Seleziona almeno una competenza.', maxMessage: 'È possibile selezionare al massimo 50 competenze.', groups: ['compila'])]
